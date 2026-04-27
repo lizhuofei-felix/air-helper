@@ -1,4 +1,4 @@
-# CCAI9028-GP
+# CCAI9028-GP-Group9
 
 LLM-powered air quality interpretation and health advisory assistant for Hong Kong.
 
