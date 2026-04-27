@@ -1,4 +1,7 @@
 # CCAI9028-GP-Group9
+
+Team Members: Li Zhuofei (3036481468), Lu Zengyue (3036480749), Sun Yutong (3036482216)
+
 **_Notice: This is a demo of our project for the final project report._**
 
 LLM-powered air quality interpretation and health advisory assistant for Hong Kong.
