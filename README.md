@@ -4,7 +4,7 @@ LLM-powered air quality interpretation and health advisory assistant for Hong Ko
 
 ## Overview
 
-This repository now contains a working FastAPI prototype for turning Hong Kong AQHI, pollutant, and weather feeds into readable station dashboards, profile-based recommendations, and an interactive environmental health agent.
+This repository now contains a working FastAPI prototype for turning Hong Kong AQHI, pollutant, and weather feeds into readable station dashboards, profile-based recommendations, and an interactive agent.
 
 The system is built around three layers:
 
@@ -37,6 +37,8 @@ The current pipeline integrates official Hong Kong public feeds:
 - regional wind
 
 See [project_apis_cleaned.txt](/Users/lizhuofei/Documents/Projects/CCAI9028-GP/project_apis_cleaned.txt) for the original API planning notes.
+
+**⚠️ Note: Some APIs require Hong Kong network environment (VPN to HK may be necessary for access outside Hong Kong).**
 
 ## App Routes
 
