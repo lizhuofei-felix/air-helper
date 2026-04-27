@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{{ title }}</title>
+    <link rel="stylesheet" href="/static/css/main.css" />
+  </head>
+  <body>
+    <main class="page">
+      <header class="hero">
+        <p class="eyebrow">Hong Kong Environmental Health Assistant</p>
+        <h1>Station Dashboard</h1>
+        <p class="lede">
+          This prototype shows the normalized station context that will drive
+          evidence cards and personalized health recommendations.
+        </p>
+        <div class="hero-actions">
+          <a class="button" href="/agent">Open interactive agent</a>
+        </div>
+      </header>
+
+      {% if load_status.source == "fixture" and load_status.failures %}
+      <section class="notice warning">
+        <h2>Live data fallback active</h2>
+        <p>{{ load_status.message }}</p>
+        <p><strong>Failed live content:</strong> {{ ", ".join(load_status.failures) }}</p>
+      </section>
+      {% endif %}
+
+      <section class="grid">
+        {% for station in stations %}
+        <article class="card">
+          <div class="card-header">
+            <h2>{{ station.station_name }}</h2>
+            <span class="badge">{{ station.air_quality.risk_level or "Unknown" }}</span>
+          </div>
+          <dl class="metrics">
+            <div>
+              <dt>Current AQHI</dt>
+              <dd>{{ station.air_quality.current_aqhi if station.air_quality.current_aqhi is not none else "N/A" }}</dd>
+            </div>
+            <div>
+              <dt>Trend</dt>
+              <dd>{{ station.air_quality.aqhi_trend if station.air_quality.aqhi_trend is not none else "N/A" }}</dd>
+            </div>
+            <div>
+              <dt>Temperature</dt>
+              <dd>{{ station.weather.temperature_c if station.weather.temperature_c is not none else "N/A" }} °C</dd>
+            </div>
+            <div>
+              <dt>Humidity</dt>
+              <dd>{{ station.weather.humidity_pct if station.weather.humidity_pct is not none else "N/A" }}%</dd>
+            </div>
+            <div>
+              <dt>Rainfall</dt>
+              <dd>{{ station.weather.rainfall_mm if station.weather.rainfall_mm is not none else "N/A" }} mm</dd>
+            </div>
+            <div>
+              <dt>Wind</dt>
+              <dd>{{ station.weather.wind_speed_kmh if station.weather.wind_speed_kmh is not none else "N/A" }} km/h</dd>
+            </div>
+          </dl>
+          <a class="button" href="/recommendation?station={{ station.station_name | urlencode }}&profile=elderly">
+            View recommendation
+          </a>
+        </article>
+        {% endfor %}
+      </section>
+    </main>
+  </body>
+</html>

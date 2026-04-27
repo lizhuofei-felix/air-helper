@@ -1,0 +1,114 @@
+from __future__ import annotations
+
+from dataclasses import dataclass
+from datetime import datetime
+from threading import Lock
+
+import httpx
+
+from src.app.config import get_settings
+
+
+@dataclass(frozen=True)
+class ModelHealthStatus:
+    api_key_loaded: bool
+    model: str
+    base_url: str
+    app_name: str
+    state: str
+    summary: str
+    detail: str | None
+    checked_at: str | None
+
+
+_status_lock = Lock()
+_cached_status: ModelHealthStatus | None = None
+_cached_at_monotonic: float | None = None
+
+
+def get_model_health_status(force_refresh: bool = False) -> ModelHealthStatus:
+    settings = get_settings()
+    if not settings.effective_openrouter_api_key:
+        return ModelHealthStatus(
+            api_key_loaded=False,
+            model=settings.effective_openrouter_model,
+            base_url=settings.effective_openrouter_base_url,
+            app_name=settings.effective_openrouter_app_name,
+            state="missing_key",
+            summary="Key missing",
+            detail="Add OPENROUTER_API_KEY to openrouter.txt and restart the backend.",
+            checked_at=None,
+        )
+
+    with _status_lock:
+        global _cached_status, _cached_at_monotonic
+        now = datetime.now().astimezone()
+        now_monotonic = now.timestamp()
+        ttl_seconds = max(settings.openrouter_status_ttl_seconds, 5)
+        if (
+            not force_refresh
+            and _cached_status is not None
+            and _cached_at_monotonic is not None
+            and now_monotonic - _cached_at_monotonic < ttl_seconds
+            and _cached_status.model == settings.effective_openrouter_model
+            and _cached_status.base_url == settings.effective_openrouter_base_url
+        ):
+            return _cached_status
+
+        _cached_status = _probe_model_status()
+        _cached_at_monotonic = now_monotonic
+        return _cached_status
+
+
+def _probe_model_status() -> ModelHealthStatus:
+    settings = get_settings()
+    checked_at = datetime.now().astimezone().isoformat(timespec="seconds")
+    try:
+        response = httpx.get(
+            f"{settings.effective_openrouter_base_url.rstrip('/')}/models",
+            headers={
+                "Authorization": f"Bearer {settings.effective_openrouter_api_key}",
+                "HTTP-Referer": settings.effective_openrouter_site_url,
+                "X-Title": settings.effective_openrouter_app_name,
+            },
+            timeout=20.0,
+        )
+        response.raise_for_status()
+        payload = response.json()
+        model_ids = {
+            item.get("id")
+            for item in payload.get("data", [])
+            if isinstance(item, dict) and item.get("id")
+        }
+        if settings.effective_openrouter_model in model_ids:
+            return ModelHealthStatus(
+                api_key_loaded=True,
+                model=settings.effective_openrouter_model,
+                base_url=settings.effective_openrouter_base_url,
+                app_name=settings.effective_openrouter_app_name,
+                state="available",
+                summary="Model available",
+                detail="OpenRouter returned the configured model in the model catalog.",
+                checked_at=checked_at,
+            )
+        return ModelHealthStatus(
+            api_key_loaded=True,
+            model=settings.effective_openrouter_model,
+            base_url=settings.effective_openrouter_base_url,
+            app_name=settings.effective_openrouter_app_name,
+            state="model_not_listed",
+            summary="Model not listed",
+            detail="OpenRouter was reachable, but the configured model was not returned by /models.",
+            checked_at=checked_at,
+        )
+    except Exception as exc:
+        return ModelHealthStatus(
+            api_key_loaded=True,
+            model=settings.effective_openrouter_model,
+            base_url=settings.effective_openrouter_base_url,
+            app_name=settings.effective_openrouter_app_name,
+            state="request_failed",
+            summary="Check failed",
+            detail=str(exc),
+            checked_at=checked_at,
+        )

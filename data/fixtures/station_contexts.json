@@ -1,0 +1,404 @@
+{
+  "stations": [
+    {
+      "station_name": "Central/Western",
+      "air_quality": {
+        "station_name": "Central/Western",
+        "current_aqhi": 5,
+        "risk_level": "Moderate",
+        "aqhi_trend": "worsening",
+        "pollutant_summary": {
+          "pm25": 18.2,
+          "no2": 44.0,
+          "o3": 52.5
+        },
+        "source_timestamp": "2026-04-01T10:00:00+08:00"
+      },
+      "weather": {
+        "station_name": "Central/Western",
+        "rainfall_mm": 0.0,
+        "temperature_c": 24.8,
+        "humidity_pct": 71.0,
+        "wind_speed_kmh": 13.4,
+        "wind_direction": "E",
+        "gust_kmh": 21.0,
+        "source_timestamp": "2026-04-01T10:00:00+08:00"
+      }
+    },
+    {
+      "station_name": "Eastern",
+      "air_quality": {
+        "station_name": "Eastern",
+        "current_aqhi": 4,
+        "risk_level": "Moderate",
+        "aqhi_trend": "improving",
+        "pollutant_summary": {
+          "pm25": 16.8,
+          "no2": 32.4,
+          "o3": 48.2
+        },
+        "source_timestamp": "2026-04-01T10:00:00+08:00"
+      },
+      "weather": {
+        "station_name": "Eastern",
+        "rainfall_mm": 0.1,
+        "temperature_c": 25.0,
+        "humidity_pct": 73.0,
+        "wind_speed_kmh": 15.2,
+        "wind_direction": "E",
+        "gust_kmh": 24.0,
+        "source_timestamp": "2026-04-01T10:00:00+08:00"
+      }
+    },
+    {
+      "station_name": "Southern",
+      "air_quality": {
+        "station_name": "Southern",
+        "current_aqhi": 3,
+        "risk_level": "Low",
+        "aqhi_trend": "stable",
+        "pollutant_summary": {
+          "pm25": 12.5,
+          "no2": 21.0,
+          "o3": 39.3
+        },
+        "source_timestamp": "2026-04-01T10:00:00+08:00"
+      },
+      "weather": {
+        "station_name": "Southern",
+        "rainfall_mm": 0.0,
+        "temperature_c": 24.6,
+        "humidity_pct": 75.0,
+        "wind_speed_kmh": 18.1,
+        "wind_direction": "SE",
+        "gust_kmh": 27.0,
+        "source_timestamp": "2026-04-01T10:00:00+08:00"
+      }
+    },
+    {
+      "station_name": "Kwun Tong",
+      "air_quality": {
+        "station_name": "Kwun Tong",
+        "current_aqhi": 6,
+        "risk_level": "High",
+        "aqhi_trend": "worsening",
+        "pollutant_summary": {
+          "pm25": 22.4,
+          "no2": 52.3,
+          "o3": 41.1
+        },
+        "source_timestamp": "2026-04-01T10:00:00+08:00"
+      },
+      "weather": {
+        "station_name": "Kwun Tong",
+        "rainfall_mm": 0.2,
+        "temperature_c": 25.4,
+        "humidity_pct": 74.0,
+        "wind_speed_kmh": 10.8,
+        "wind_direction": "E",
+        "gust_kmh": 16.0,
+        "source_timestamp": "2026-04-01T10:00:00+08:00"
+      }
+    },
+    {
+      "station_name": "Sham Shui Po",
+      "air_quality": {
+        "station_name": "Sham Shui Po",
+        "current_aqhi": 5,
+        "risk_level": "Moderate",
+        "aqhi_trend": "stable",
+        "pollutant_summary": {
+          "pm25": 19.3,
+          "no2": 46.5,
+          "o3": 42.0
+        },
+        "source_timestamp": "2026-04-01T10:00:00+08:00"
+      },
+      "weather": {
+        "station_name": "Sham Shui Po",
+        "rainfall_mm": 0.1,
+        "temperature_c": 25.2,
+        "humidity_pct": 72.0,
+        "wind_speed_kmh": 11.4,
+        "wind_direction": "E",
+        "gust_kmh": 17.0,
+        "source_timestamp": "2026-04-01T10:00:00+08:00"
+      }
+    },
+    {
+      "station_name": "Kwai Chung",
+      "air_quality": {
+        "station_name": "Kwai Chung",
+        "current_aqhi": 5,
+        "risk_level": "Moderate",
+        "aqhi_trend": "improving",
+        "pollutant_summary": {
+          "pm25": 17.9,
+          "no2": 39.8,
+          "o3": 44.6
+        },
+        "source_timestamp": "2026-04-01T10:00:00+08:00"
+      },
+      "weather": {
+        "station_name": "Kwai Chung",
+        "rainfall_mm": 0.0,
+        "temperature_c": 24.9,
+        "humidity_pct": 70.0,
+        "wind_speed_kmh": 12.6,
+        "wind_direction": "NE",
+        "gust_kmh": 18.0,
+        "source_timestamp": "2026-04-01T10:00:00+08:00"
+      }
+    },
+    {
+      "station_name": "Tsuen Wan",
+      "air_quality": {
+        "station_name": "Tsuen Wan",
+        "current_aqhi": 4,
+        "risk_level": "Moderate",
+        "aqhi_trend": "stable",
+        "pollutant_summary": {
+          "pm25": 15.7,
+          "no2": 35.6,
+          "o3": 43.4
+        },
+        "source_timestamp": "2026-04-01T10:00:00+08:00"
+      },
+      "weather": {
+        "station_name": "Tsuen Wan",
+        "rainfall_mm": 0.0,
+        "temperature_c": 24.7,
+        "humidity_pct": 69.0,
+        "wind_speed_kmh": 14.0,
+        "wind_direction": "NE",
+        "gust_kmh": 22.0,
+        "source_timestamp": "2026-04-01T10:00:00+08:00"
+      }
+    },
+    {
+      "station_name": "Tung Chung",
+      "air_quality": {
+        "station_name": "Tung Chung",
+        "current_aqhi": 3,
+        "risk_level": "Low",
+        "aqhi_trend": "improving",
+        "pollutant_summary": {
+          "pm25": 11.9,
+          "no2": 19.5,
+          "o3": 36.7
+        },
+        "source_timestamp": "2026-04-01T10:00:00+08:00"
+      },
+      "weather": {
+        "station_name": "Tung Chung",
+        "rainfall_mm": 0.0,
+        "temperature_c": 24.2,
+        "humidity_pct": 68.0,
+        "wind_speed_kmh": 20.5,
+        "wind_direction": "E",
+        "gust_kmh": 31.0,
+        "source_timestamp": "2026-04-01T10:00:00+08:00"
+      }
+    },
+    {
+      "station_name": "Tap Mun",
+      "air_quality": {
+        "station_name": "Tap Mun",
+        "current_aqhi": 2,
+        "risk_level": "Low",
+        "aqhi_trend": "stable",
+        "pollutant_summary": {
+          "pm25": 9.4,
+          "no2": 11.8,
+          "o3": 34.2
+        },
+        "source_timestamp": "2026-04-01T10:00:00+08:00"
+      },
+      "weather": {
+        "station_name": "Tap Mun",
+        "rainfall_mm": 0.0,
+        "temperature_c": 23.8,
+        "humidity_pct": 67.0,
+        "wind_speed_kmh": 23.0,
+        "wind_direction": "E",
+        "gust_kmh": 35.0,
+        "source_timestamp": "2026-04-01T10:00:00+08:00"
+      }
+    },
+    {
+      "station_name": "Yuen Long",
+      "air_quality": {
+        "station_name": "Yuen Long",
+        "current_aqhi": 4,
+        "risk_level": "Moderate",
+        "aqhi_trend": "worsening",
+        "pollutant_summary": {
+          "pm25": 17.1,
+          "no2": 28.4,
+          "o3": 45.7
+        },
+        "source_timestamp": "2026-04-01T10:00:00+08:00"
+      },
+      "weather": {
+        "station_name": "Yuen Long",
+        "rainfall_mm": 0.0,
+        "temperature_c": 25.6,
+        "humidity_pct": 66.0,
+        "wind_speed_kmh": 12.1,
+        "wind_direction": "NE",
+        "gust_kmh": 19.0,
+        "source_timestamp": "2026-04-01T10:00:00+08:00"
+      }
+    },
+    {
+      "station_name": "Tuen Mun",
+      "air_quality": {
+        "station_name": "Tuen Mun",
+        "current_aqhi": 4,
+        "risk_level": "Moderate",
+        "aqhi_trend": "stable",
+        "pollutant_summary": {
+          "pm25": 15.9,
+          "no2": 24.7,
+          "o3": 41.5
+        },
+        "source_timestamp": "2026-04-01T10:00:00+08:00"
+      },
+      "weather": {
+        "station_name": "Tuen Mun",
+        "rainfall_mm": 0.0,
+        "temperature_c": 25.1,
+        "humidity_pct": 67.0,
+        "wind_speed_kmh": 15.8,
+        "wind_direction": "NE",
+        "gust_kmh": 23.0,
+        "source_timestamp": "2026-04-01T10:00:00+08:00"
+      }
+    },
+    {
+      "station_name": "Tai Po",
+      "air_quality": {
+        "station_name": "Tai Po",
+        "current_aqhi": 3,
+        "risk_level": "Low",
+        "aqhi_trend": "stable",
+        "pollutant_summary": {
+          "pm25": 13.4,
+          "no2": 22.8,
+          "o3": 38.9
+        },
+        "source_timestamp": "2026-04-01T10:00:00+08:00"
+      },
+      "weather": {
+        "station_name": "Tai Po",
+        "rainfall_mm": 0.0,
+        "temperature_c": 24.4,
+        "humidity_pct": 69.0,
+        "wind_speed_kmh": 13.0,
+        "wind_direction": "E",
+        "gust_kmh": 19.0,
+        "source_timestamp": "2026-04-01T10:00:00+08:00"
+      }
+    },
+    {
+      "station_name": "Sha Tin",
+      "air_quality": {
+        "station_name": "Sha Tin",
+        "current_aqhi": 4,
+        "risk_level": "Moderate",
+        "aqhi_trend": "stable",
+        "pollutant_summary": {
+          "pm25": 16.2,
+          "no2": 30.1,
+          "o3": 40.6
+        },
+        "source_timestamp": "2026-04-01T10:00:00+08:00"
+      },
+      "weather": {
+        "station_name": "Sha Tin",
+        "rainfall_mm": 0.0,
+        "temperature_c": 24.9,
+        "humidity_pct": 70.0,
+        "wind_speed_kmh": 11.6,
+        "wind_direction": "E",
+        "gust_kmh": 18.0,
+        "source_timestamp": "2026-04-01T10:00:00+08:00"
+      }
+    },
+    {
+      "station_name": "North",
+      "air_quality": {
+        "station_name": "North",
+        "current_aqhi": 3,
+        "risk_level": "Low",
+        "aqhi_trend": "improving",
+        "pollutant_summary": {
+          "pm25": 12.8,
+          "no2": 18.7,
+          "o3": 37.4
+        },
+        "source_timestamp": "2026-04-01T10:00:00+08:00"
+      },
+      "weather": {
+        "station_name": "North",
+        "rainfall_mm": 0.0,
+        "temperature_c": 24.5,
+        "humidity_pct": 68.0,
+        "wind_speed_kmh": 12.8,
+        "wind_direction": "NE",
+        "gust_kmh": 20.0,
+        "source_timestamp": "2026-04-01T10:00:00+08:00"
+      }
+    },
+    {
+      "station_name": "Causeway Bay",
+      "air_quality": {
+        "station_name": "Causeway Bay",
+        "current_aqhi": 7,
+        "risk_level": "High",
+        "aqhi_trend": "stable",
+        "pollutant_summary": {
+          "pm25": 24.3,
+          "no2": 61.2,
+          "o3": 40.0
+        },
+        "source_timestamp": "2026-04-01T10:00:00+08:00"
+      },
+      "weather": {
+        "station_name": "Causeway Bay",
+        "rainfall_mm": 0.2,
+        "temperature_c": 25.1,
+        "humidity_pct": 74.0,
+        "wind_speed_kmh": 10.1,
+        "wind_direction": "SE",
+        "gust_kmh": 17.0,
+        "source_timestamp": "2026-04-01T10:00:00+08:00"
+      }
+    },
+    {
+      "station_name": "Mong Kok",
+      "air_quality": {
+        "station_name": "Mong Kok",
+        "current_aqhi": 7,
+        "risk_level": "High",
+        "aqhi_trend": "worsening",
+        "pollutant_summary": {
+          "pm25": 23.8,
+          "no2": 65.4,
+          "o3": 38.6
+        },
+        "source_timestamp": "2026-04-01T10:00:00+08:00"
+      },
+      "weather": {
+        "station_name": "Mong Kok",
+        "rainfall_mm": 0.1,
+        "temperature_c": 25.3,
+        "humidity_pct": 73.0,
+        "wind_speed_kmh": 9.8,
+        "wind_direction": "E",
+        "gust_kmh": 15.0,
+        "source_timestamp": "2026-04-01T10:00:00+08:00"
+      }
+    }
+  ]
+}

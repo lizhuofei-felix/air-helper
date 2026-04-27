@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{{ title }}</title>
+    <link rel="stylesheet" href="/static/css/main.css" />
+  </head>
+  <body>
+    <main class="page agent-page">
+      <header class="hero">
+        <p class="eyebrow">Interactive LLM Agent</p>
+        <h1>Ask the environmental health assistant</h1>
+        <p class="lede">
+          This agent builds on the dashboard and recommendation data. Fill in a structured user context, then send a daily request that will be packaged and passed to the model.
+        </p>
+      </header>
+
+      {% if load_status.source == "fixture" and load_status.failures %}
+      <section class="notice warning">
+        <h2>Live data fallback active</h2>
+        <p>{{ load_status.message }}</p>
+        <p><strong>Failed live content:</strong> {{ ", ".join(load_status.failures) }}</p>
+      </section>
+      {% endif %}
+
+      <section class="notice info compact-status">
+        <div class="compact-status-header">
+          <h2>OpenRouter</h2>
+          <span class="badge" id="model-status-badge">
+            {% if openrouter_status.api_key_loaded %}key loaded{% else %}key missing{% endif %}
+          </span>
+        </div>
+        <div class="compact-status-grid">
+          <p><strong>Model:</strong> <span id="model-status-model">{{ openrouter_status.model }}</span></p>
+          <p><strong>Status:</strong> <span id="model-status-summary">{{ openrouter_status.summary }}</span></p>
+          <p><strong>Checked:</strong> <span id="model-status-checked">{{ openrouter_status.checked_at or "not checked yet" }}</span></p>
+          <p><strong>Base URL:</strong> <span id="model-status-base-url">{{ openrouter_status.base_url }}</span></p>
+          <p><strong>App:</strong> <span id="model-status-app-name">{{ openrouter_status.app_name }}</span></p>
+          <p><strong>Detail:</strong> <span id="model-status-detail">{{ openrouter_status.detail or "No detail" }}</span></p>
+        </div>
+      </section>
+
+      <section class="agent-layout">
+        <article class="card structured-panel">
+          <details class="structured-input" id="structured-input-details" open>
+            <summary>
+              <div class="controls-header">
+                <div>
+                  <p class="eyebrow">Structured Input</p>
+                  <h2>Agent Context</h2>
+                </div>
+                <p class="helper summary-helper">Expand to edit the initialization package and daily request.</p>
+              </div>
+            </summary>
+            <div class="structured-input-body">
+              <div class="structured-sections">
+                <section class="control-section">
+                  <h3>Initialization Package</h3>
+                  <div class="field-grid">
+                    <label class="field">
+                      <span>Station</span>
+                      <select id="station-select">
+                        {% for station in stations %}
+                        <option value="{{ station.station_name }}">{{ station.station_name }}</option>
+                        {% endfor %}
+                      </select>
+                    </label>
+                    <label class="field">
+                      <span>Preset profile</span>
+                      <select id="profile-select">
+                        {% for profile in profiles %}
+                        <option value="{{ profile }}">{{ profile }}</option>
+                        {% endfor %}
+                      </select>
+                    </label>
+                    <label class="field field-span-2">
+                      <span>User name</span>
+                      <input id="user-name" type="text" placeholder="e.g. Ms Chan" />
+                    </label>
+                    <label class="field">
+                      <span>Age group</span>
+                      <select id="age-group">
+                        <option value="child">child</option>
+                        <option value="adult" selected>adult</option>
+                        <option value="elderly">elderly</option>
+                      </select>
+                    </label>
+                    <label class="field">
+                      <span>Sensitive group</span>
+                      <select id="sensitive-group">
+                        <option value="general public">general public</option>
+                        <option value="older adult">older adult</option>
+                        <option value="child">child</option>
+                        <option value="respiratory patient">respiratory patient</option>
+                        <option value="cardiovascular patient">cardiovascular patient</option>
+                      </select>
+                    </label>
+                    <label class="field field-span-2">
+                      <span>Health conditions</span>
+                      <input id="health-conditions" type="text" placeholder="e.g. asthma, hypertension" />
+                    </label>
+                    <label class="field">
+                      <span>Activity level</span>
+                      <select id="activity-level">
+                        <option value="low">low</option>
+                        <option value="moderate" selected>moderate</option>
+                        <option value="high">high</option>
+                      </select>
+                    </label>
+                    <label class="field">
+                      <span>Language</span>
+                      <select id="language-select">
+                        <option value="en" selected>English</option>
+                        <option value="zh-HK">Chinese (Hong Kong)</option>
+                        <option value="bilingual">Bilingual</option>
+                      </select>
+                    </label>
+                  </div>
+                  <label class="field checkbox-field compact-check">
+                    <input id="roadside-exposure" type="checkbox" />
+                    <span>Roadside exposure likely</span>
+                  </label>
+                </section>
+
+                <section class="control-section">
+                  <h3>Daily Request Package</h3>
+                  <div class="field-grid">
+                    <label class="field">
+                      <span>Planned activity</span>
+                      <input id="planned-activity" type="text" placeholder="e.g. morning walk, school pickup" />
+                    </label>
+                    <label class="field">
+                      <span>Activity duration</span>
+                      <input id="activity-duration" type="text" placeholder="e.g. 30 minutes, 2 hours" />
+                    </label>
+                    <label class="field field-span-2">
+                      <span>Symptoms or concerns</span>
+                      <input id="symptoms-or-concerns" type="text" placeholder="e.g. shortness of breath, coughing" />
+                    </label>
+                    <label class="field field-span-2">
+                      <span>Extra notes</span>
+                      <textarea id="extra-notes" rows="3" placeholder="Optional constraints or notes"></textarea>
+                    </label>
+                  </div>
+                  <div class="check-grid">
+                    <label class="field checkbox-field compact-check">
+                      <input id="needs-mask-guidance" type="checkbox" />
+                      <span>Need mask guidance</span>
+                    </label>
+                    <label class="field checkbox-field compact-check">
+                      <input id="needs-indoor-alternative" type="checkbox" />
+                      <span>Need indoor alternatives</span>
+                    </label>
+                  </div>
+                </section>
+              </div>
+
+              <p class="helper">
+                Configure your OpenRouter key and model in <code>openrouter.txt</code> at the project root.
+              </p>
+              <div class="agent-links">
+                <a class="button" href="/dashboard">Open dashboard</a>
+                <a class="button secondary" href="/recommendation">Open recommendation</a>
+              </div>
+            </div>
+          </details>
+        </article>
+
+        <article class="card chat-panel">
+          <div id="chat-log" class="chat-log">
+            <div class="chat-message assistant">
+              <p>Fill in the initialization package and daily request package, then ask about outdoor activity, AQHI meaning, pollution risk, or personalized advice.</p>
+            </div>
+          </div>
+          <details class="package-preview" id="package-details">
+            <summary>Structured Package Preview</summary>
+            <pre id="package-preview">{}</pre>
+          </details>
+          <form id="agent-form" class="chat-form">
+            <textarea
+              id="message-input"
+              name="message"
+              rows="4"
+              placeholder="For example: Should an elderly person with asthma go for a walk in Causeway Bay this afternoon?"
+              required
+            ></textarea>
+            <div class="chat-actions">
+              <button class="button" type="submit">Send</button>
+            </div>
+          </form>
+        </article>
+      </section>
+    </main>
+    <script src="/static/js/agent.js"></script>
+  </body>
+</html>

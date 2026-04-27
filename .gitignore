@@ -1,0 +1,16 @@
+.DS_Store
+.env
+openrouter.env
+openrouter.key
+openrouter.txt
+.venv/
+.pytest_cache/
+__pycache__/
+*.pyc
+logs/
+output/
+visualization/
+docs/
+*.docx
+*.pptx
+*.pdf
