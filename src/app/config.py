@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from functools import lru_cache
+from functools import cached_property, lru_cache
 from pathlib import Path
 
 from pydantic import Field
@@ -65,42 +65,9 @@ class Settings(BaseSettings):
     def data_dir(self) -> Path:
         return self.project_root / self.data_root
 
-    @property
-    def effective_openrouter_api_key(self) -> str:
-        file_config = self._read_openrouter_text_config()
-        if file_config.get("OPENROUTER_API_KEY"):
-            return file_config["OPENROUTER_API_KEY"]
-        return self.openrouter_api_key
-
-    @property
-    def effective_openrouter_model(self) -> str:
-        file_config = self._read_openrouter_text_config()
-        if file_config.get("OPENROUTER_MODEL"):
-            return file_config["OPENROUTER_MODEL"]
-        return self.openrouter_model
-
-    @property
-    def effective_openrouter_base_url(self) -> str:
-        file_config = self._read_openrouter_text_config()
-        if file_config.get("OPENROUTER_BASE_URL"):
-            return file_config["OPENROUTER_BASE_URL"]
-        return self.openrouter_base_url
-
-    @property
-    def effective_openrouter_site_url(self) -> str:
-        file_config = self._read_openrouter_text_config()
-        if file_config.get("OPENROUTER_SITE_URL"):
-            return file_config["OPENROUTER_SITE_URL"]
-        return self.openrouter_site_url
-
-    @property
-    def effective_openrouter_app_name(self) -> str:
-        file_config = self._read_openrouter_text_config()
-        if file_config.get("OPENROUTER_APP_NAME"):
-            return file_config["OPENROUTER_APP_NAME"]
-        return self.openrouter_app_name
-
-    def _read_openrouter_text_config(self) -> dict[str, str]:
+    @cached_property
+    def _openrouter_text_config(self) -> dict[str, str]:
+        """openrouter.txt is read at most once per Settings instance."""
         path = self.project_root / "openrouter.txt"
         if not path.exists():
             return {}
@@ -113,6 +80,29 @@ class Settings(BaseSettings):
             key, value = line.split("=", 1)
             config[key.strip()] = value.strip()
         return config
+
+    def _effective(self, key: str, fallback: str) -> str:
+        return self._openrouter_text_config.get(key) or fallback
+
+    @property
+    def effective_openrouter_api_key(self) -> str:
+        return self._effective("OPENROUTER_API_KEY", self.openrouter_api_key)
+
+    @property
+    def effective_openrouter_model(self) -> str:
+        return self._effective("OPENROUTER_MODEL", self.openrouter_model)
+
+    @property
+    def effective_openrouter_base_url(self) -> str:
+        return self._effective("OPENROUTER_BASE_URL", self.openrouter_base_url)
+
+    @property
+    def effective_openrouter_site_url(self) -> str:
+        return self._effective("OPENROUTER_SITE_URL", self.openrouter_site_url)
+
+    @property
+    def effective_openrouter_app_name(self) -> str:
+        return self._effective("OPENROUTER_APP_NAME", self.openrouter_app_name)
 
 
 @lru_cache(maxsize=1)

@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from functools import lru_cache
 from pathlib import Path
 
 from pydantic import BaseModel, Field
@@ -45,32 +46,40 @@ class ProfileLoader:
         self.defaults_dir = defaults_dir or Path(__file__).resolve().parent / "defaults"
 
     def load(self, profile_name: str) -> UserProfile:
-        profile_path = self.defaults_dir / f"{profile_name}.md"
-        if not profile_path.exists():
-            raise FileNotFoundError(f"Unknown profile preset: {profile_name}")
-        return self._parse_markdown(profile_path.read_text(encoding="utf-8"))
+        # Cache keyed on the concrete path so multiple ProfileLoader instances
+        # pointing at different directories don't cross-contaminate.
+        return _load_profile_cached(self.defaults_dir, profile_name)
 
-    def _parse_markdown(self, content: str) -> UserProfile:
-        data: dict[str, str] = {}
-        for line in content.splitlines():
-            if not line.startswith("- "):
-                continue
-            key, _, value = line[2:].partition(":")
-            data[key.strip()] = value.strip()
 
-        conditions = [
-            item.strip()
-            for item in data.get("health_conditions", "").split(",")
-            if item.strip()
-        ]
-        return UserProfile(
-            name=data.get("name", "Unknown profile"),
-            station=data.get("station", "Central/Western"),
-            roadside_exposure=data.get("roadside_exposure", "false").lower() == "true",
-            health_conditions=conditions,
-            activity_level=data.get("activity_level", "moderate"),
-            language=data.get("language", "en"),
-        )
+@lru_cache(maxsize=None)
+def _load_profile_cached(defaults_dir: Path, profile_name: str) -> UserProfile:
+    profile_path = defaults_dir / f"{profile_name}.md"
+    if not profile_path.exists():
+        raise FileNotFoundError(f"Unknown profile preset: {profile_name}")
+    return _parse_markdown(profile_path.read_text(encoding="utf-8"))
+
+
+def _parse_markdown(content: str) -> UserProfile:
+    data: dict[str, str] = {}
+    for line in content.splitlines():
+        if not line.startswith("- "):
+            continue
+        key, _, value = line[2:].partition(":")
+        data[key.strip()] = value.strip()
+
+    conditions = [
+        item.strip()
+        for item in data.get("health_conditions", "").split(",")
+        if item.strip()
+    ]
+    return UserProfile(
+        name=data.get("name", "Unknown profile"),
+        station=data.get("station", "Central/Western"),
+        roadside_exposure=data.get("roadside_exposure", "false").lower() == "true",
+        health_conditions=conditions,
+        activity_level=data.get("activity_level", "moderate"),
+        language=data.get("language", "en"),
+    )
 
 
 def build_initialization_package(
