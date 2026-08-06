@@ -1,31 +1,27 @@
 from __future__ import annotations
 
-from fastapi.testclient import TestClient
-
-from src.app.main import app
 from src.domain.advisory import StationContext
 from src.domain.air_quality import AirQualitySnapshot
 from src.domain.weather import WeatherSnapshot
 
 
-client = TestClient(app)
-
-
-def test_health_route():
+def test_health_route(client):
     response = client.get("/health")
     assert response.status_code == 200
     assert response.json() == {"status": "ok"}
 
 
-def test_dashboard_route_renders_fixture_context():
+def test_dashboard_route_renders_fixture_context(client):
     response = client.get("/dashboard")
     assert response.status_code == 200
     assert "Station Dashboard" in response.text
     assert "Central/Western" in response.text
     assert "Live data fallback active" in response.text
+    # Banner should surface the fixture timestamp so users don't confuse stale data with live.
+    assert "Fixture snapshot as of" in response.text
 
 
-def test_recommendation_routes_render():
+def test_recommendation_routes_render(client):
     page = client.get("/recommendation?station=Causeway%20Bay&profile=respiratory_patient")
     api = client.get("/api/recommendation?station=Causeway%20Bay&profile=respiratory_patient")
 
@@ -38,7 +34,19 @@ def test_recommendation_routes_render():
     assert "fetch_failures" in api.json()
 
 
-def test_dashboard_route_renders_live_repository_context(monkeypatch):
+def test_recommendation_unknown_station_returns_404(client):
+    response = client.get("/api/recommendation?station=Atlantis&profile=elderly")
+    assert response.status_code == 404
+    assert "Unknown station" in response.json()["detail"]
+
+
+def test_recommendation_unknown_profile_returns_422(client):
+    # Literal-typed query param → FastAPI returns 422 with a validation error.
+    response = client.get("/api/recommendation?station=Central/Western&profile=../../etc/passwd")
+    assert response.status_code == 422
+
+
+def test_dashboard_route_renders_live_repository_context(client, monkeypatch):
     from src.storage.repository import RepositoryLoadStatus, RepositorySnapshot
 
     class FakeRepository:
