@@ -101,17 +101,22 @@ STATION_WEATHER_ALIASES: dict[str, dict[str, list[str]]] = {
 
 def build_live_station_contexts(bundle: RefreshBundle | None = None) -> list[StationContext]:
     bundle = bundle or refresh_all_sources()
-    current_rows = parse_current_aqhi_feed(bundle.current_aqhi)
-    history_rows = parse_aqhi_history_feed(bundle.aqhi_history)
-    pollutant_rows = parse_pollutants_feed(bundle.pollutants_history)
-    current_weather = parse_current_weather_feed(bundle.current_weather)
-    rainfall_map = {
-        **extract_rainfall_map_from_current_weather(current_weather),
-        **parse_rainfall_feed(bundle.rainfall),
-    }
-    temperature_map = parse_temperature_feed(bundle.temperature)
-    humidity_map = parse_humidity_feed(bundle.humidity)
-    wind_map = parse_wind_feed(bundle.wind)
+    current_rows = parse_current_aqhi_feed(bundle.current_aqhi) if bundle.current_aqhi else []
+    history_rows = parse_aqhi_history_feed(bundle.aqhi_history) if bundle.aqhi_history else []
+    pollutant_rows = (
+        parse_pollutants_feed(bundle.pollutants_history) if bundle.pollutants_history else []
+    )
+    current_weather = (
+        parse_current_weather_feed(bundle.current_weather) if bundle.current_weather else {}
+    )
+    rainfall_map: dict[str, float] = {}
+    if current_weather:
+        rainfall_map.update(extract_rainfall_map_from_current_weather(current_weather))
+    if bundle.rainfall:
+        rainfall_map.update(parse_rainfall_feed(bundle.rainfall))
+    temperature_map = parse_temperature_feed(bundle.temperature) if bundle.temperature else {}
+    humidity_map = parse_humidity_feed(bundle.humidity) if bundle.humidity else {}
+    wind_map = parse_wind_feed(bundle.wind) if bundle.wind else {}
 
     history_lookup = {row.station_name: row.aqhi_values for row in history_rows}
     pollutant_lookup = {row.station_name: row.pollutant_summary for row in pollutant_rows}

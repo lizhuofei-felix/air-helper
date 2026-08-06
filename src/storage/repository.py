@@ -9,6 +9,11 @@ from pathlib import Path
 
 from src.app.config import get_settings
 from src.data_pipeline.services.live_contexts import build_live_station_contexts
+from src.data_pipeline.services.refresh_data import (
+    SOURCE_LABELS,
+    RefreshBundle,
+    refresh_all_sources,
+)
 from src.domain.advisory import StationContext
 
 
@@ -40,46 +45,77 @@ class StationRepository:
         return [StationContext.model_validate(item) for item in payload["stations"]]
 
     def _build_snapshot(self) -> RepositorySnapshot:
-        if self.use_live_data:
-            try:
-                contexts = build_live_station_contexts()
-                if contexts:
-                    logger.info("Loaded station contexts from live feeds")
-                    return RepositorySnapshot(
-                        contexts=contexts,
-                        status=RepositoryLoadStatus(
-                            source="live",
-                            failures=[],
-                            message="Live official feeds loaded successfully.",
+        if not self.use_live_data:
+            return RepositorySnapshot(
+                contexts=self._load_fixture_contexts(),
+                status=RepositoryLoadStatus(
+                    source="fixture",
+                    failures=[],
+                    message="Fixture data mode is active.",
+                ),
+            )
+
+        bundle, contexts, parse_error = self._try_live_load()
+        has_usable_data = any(
+            context.air_quality.current_aqhi is not None for context in contexts
+        )
+
+        if has_usable_data:
+            if bundle.failures:
+                # Live data usable but some feeds missing — surface them so the
+                # UI can warn about partial coverage while still showing live values.
+                return RepositorySnapshot(
+                    contexts=contexts,
+                    status=RepositoryLoadStatus(
+                        source="live",
+                        failures=bundle.failure_labels,
+                        message=(
+                            "Live feeds loaded with partial coverage. "
+                            "Some sources are missing — see failed items."
                         ),
-                    )
-                logger.warning("Live feed load returned no contexts; falling back to fixture data")
-                return RepositorySnapshot(
-                    contexts=self._load_fixture_contexts(),
-                    status=RepositoryLoadStatus(
-                        source="fixture",
-                        failures=["all live station contexts"],
-                        message="Live feeds returned no usable station contexts. Fixture data is being shown.",
                     ),
                 )
-            except Exception as exc:
-                logger.warning("Live feed load failed; falling back to fixture data: %s", exc)
-                return RepositorySnapshot(
-                    contexts=self._load_fixture_contexts(),
-                    status=RepositoryLoadStatus(
-                        source="fixture",
-                        failures=_infer_failures_from_exception(exc),
-                        message="Some live feeds failed to load. Fixture data is being shown for stability.",
-                    ),
-                )
+            logger.info("Loaded station contexts from live feeds")
+            return RepositorySnapshot(
+                contexts=contexts,
+                status=RepositoryLoadStatus(
+                    source="live",
+                    failures=[],
+                    message="Live official feeds loaded successfully.",
+                ),
+            )
+
+        failure_labels = bundle.failure_labels or list(SOURCE_LABELS.values())
+        if parse_error is not None:
+            logger.warning(
+                "Live feed load produced no contexts (parse error: %s); "
+                "falling back to fixture",
+                parse_error,
+            )
+            fallback_message = (
+                "Live feeds could not be parsed. Fixture data is being shown for stability."
+            )
+        else:
+            logger.warning("Live feed load returned no contexts; falling back to fixture")
+            fallback_message = (
+                "Some live feeds failed to load. Fixture data is being shown for stability."
+            )
         return RepositorySnapshot(
             contexts=self._load_fixture_contexts(),
             status=RepositoryLoadStatus(
                 source="fixture",
-                failures=[],
-                message="Fixture data mode is active.",
+                failures=failure_labels,
+                message=fallback_message,
             ),
         )
+
+    def _try_live_load(self) -> tuple[RefreshBundle, list[StationContext], Exception | None]:
+        bundle = refresh_all_sources()
+        try:
+            contexts = build_live_station_contexts(bundle)
+            return bundle, contexts, None
+        except Exception as exc:  # noqa: BLE001 — parse failure is recoverable via fixture
+            return bundle, [], exc
 
     def get_snapshot(self) -> RepositorySnapshot:
         if self._cached_snapshot is not None and self._cached_at is not None:
@@ -107,41 +143,3 @@ def build_default_repository() -> StationRepository:
     settings = get_settings()
     fixture_path = settings.data_dir / "fixtures" / "station_contexts.json"
     return StationRepository(fixture_path=fixture_path, use_live_data=True)
-
-
-def _infer_failures_from_exception(exc: Exception) -> list[str]:
-    message = str(exc).lower()
-    inferred: list[str] = []
-
-    if "aqhi" in message:
-        inferred.extend(
-            [
-                "current AQHI",
-                "24-hour AQHI history",
-                "24-hour pollutant concentrations",
-            ]
-        )
-    if "weather" in message:
-        inferred.append("current weather report")
-    if "rain" in message:
-        inferred.append("past-hour rainfall")
-    if "humidity" in message:
-        inferred.append("regional humidity")
-    if "temperature" in message:
-        inferred.append("regional temperature")
-    if "wind" in message:
-        inferred.append("regional wind")
-
-    if inferred:
-        return list(dict.fromkeys(inferred))
-
-    return [
-        "current AQHI",
-        "24-hour AQHI history",
-        "24-hour pollutant concentrations",
-        "current weather report",
-        "past-hour rainfall",
-        "regional temperature",
-        "regional humidity",
-        "regional wind",
-    ]
