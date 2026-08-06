@@ -2,21 +2,20 @@ from __future__ import annotations
 
 from typing import Literal
 
-from fastapi import APIRouter, HTTPException, Query, Request
+from fastapi import APIRouter, Depends, HTTPException, Query, Request
 from fastapi.responses import HTMLResponse, JSONResponse
 from fastapi.templating import Jinja2Templates
 
-from src.app.config import get_settings
+from src.app.dependencies import get_profile_loader, get_repository, get_templates
 from src.domain.advisory import StationContext
 from src.profiles.schema import ProfileLoader
 from src.recommendation.formatter import build_recommendation
-from src.storage.repository import RepositorySnapshot, build_default_repository
+from src.storage.repository import RepositorySnapshot, StationRepository
 
 
 ProfileName = Literal["elderly", "child", "respiratory_patient"]
 
 router = APIRouter()
-templates = Jinja2Templates(directory=str(get_settings().templates_dir))
 
 
 def _pick_station(snapshot: RepositorySnapshot, station: str) -> StationContext:
@@ -30,9 +29,9 @@ def _pick_station(snapshot: RepositorySnapshot, station: str) -> StationContext:
 def recommendation_api(
     station: str = Query(default="Central/Western", max_length=64),
     profile: ProfileName = Query(default="elderly"),
+    repository: StationRepository = Depends(get_repository),
+    profile_loader: ProfileLoader = Depends(get_profile_loader),
 ) -> JSONResponse:
-    repository = build_default_repository()
-    profile_loader = ProfileLoader()
     snapshot = repository.get_snapshot()
     context = _pick_station(snapshot, station)
     loaded_profile = profile_loader.load(profile)
@@ -49,9 +48,10 @@ def recommendation_page(
     request: Request,
     station: str = Query(default="Central/Western", max_length=64),
     profile: ProfileName = Query(default="elderly"),
+    repository: StationRepository = Depends(get_repository),
+    profile_loader: ProfileLoader = Depends(get_profile_loader),
+    templates: Jinja2Templates = Depends(get_templates),
 ) -> HTMLResponse:
-    repository = build_default_repository()
-    profile_loader = ProfileLoader()
     snapshot = repository.get_snapshot()
     context = _pick_station(snapshot, station)
     loaded_profile = profile_loader.load(profile)

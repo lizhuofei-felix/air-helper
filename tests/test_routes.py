@@ -46,7 +46,9 @@ def test_recommendation_unknown_profile_returns_422(client):
     assert response.status_code == 422
 
 
-def test_dashboard_route_renders_live_repository_context(client, monkeypatch):
+def test_dashboard_route_renders_live_repository_context(client):
+    from src.app.dependencies import get_repository
+    from src.app.main import app
     from src.storage.repository import RepositoryLoadStatus, RepositorySnapshot
 
     class FakeRepository:
@@ -77,9 +79,11 @@ def test_dashboard_route_renders_live_repository_context(client, monkeypatch):
                 ),
             )
 
-    monkeypatch.setattr("src.app.routes.dashboard.build_default_repository", lambda: FakeRepository())
-
-    response = client.get("/dashboard")
+    app.dependency_overrides[get_repository] = lambda: FakeRepository()
+    try:
+        response = client.get("/dashboard")
+    finally:
+        app.dependency_overrides.pop(get_repository, None)
 
     assert response.status_code == 200
     assert "Live Station" in response.text

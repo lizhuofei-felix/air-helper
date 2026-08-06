@@ -1,8 +1,6 @@
 from __future__ import annotations
 
-from dataclasses import dataclass
-
-import httpx
+from src.data_pipeline.fetchers._base import FetchResult, fetch_text
 
 
 CURRENT_WEATHER_URL = (
@@ -26,33 +24,21 @@ WIND_URL = (
 )
 
 
-@dataclass(frozen=True)
-class FetchResult:
-    source: str
-    content: str
-
-
-def _fetch(url: str, timeout: float = 20.0) -> FetchResult:
-    response = httpx.get(url, timeout=timeout)
-    response.raise_for_status()
-    return FetchResult(source=url, content=response.text)
-
-
 def fetch_current_weather() -> FetchResult:
-    return _fetch(CURRENT_WEATHER_URL)
+    return fetch_text(CURRENT_WEATHER_URL)
 
 
 def fetch_rainfall() -> FetchResult:
-    return _fetch(RAINFALL_URL)
+    return fetch_text(RAINFALL_URL)
 
 
 def fetch_temperature() -> FetchResult:
-    return _fetch(TEMPERATURE_URL)
+    return fetch_text(TEMPERATURE_URL)
 
 
 def fetch_humidity() -> FetchResult:
-    return _fetch(HUMIDITY_URL)
+    return fetch_text(HUMIDITY_URL)
 
 
 def fetch_wind() -> FetchResult:
-    return _fetch(WIND_URL)
+    return fetch_text(WIND_URL)

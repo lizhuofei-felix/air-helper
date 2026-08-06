@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from src.data_pipeline.fetchers import _base
 from src.data_pipeline.fetchers.aqhi import (
     AQHI_24H_URL,
     CURRENT_AQHI_URL,
@@ -29,14 +30,18 @@ class DummyResponse:
         return None
 
 
-def test_fetchers_use_expected_urls(monkeypatch):
-    called_urls: list[str] = []
+class DummyClient:
+    def __init__(self) -> None:
+        self.called_urls: list[str] = []
 
-    def fake_get(url: str, timeout: float):
-        called_urls.append(url)
+    def get(self, url: str, timeout: float) -> DummyResponse:
+        self.called_urls.append(url)
         return DummyResponse()
 
-    monkeypatch.setattr("httpx.get", fake_get)
+
+def test_fetchers_use_expected_urls_through_shared_client(monkeypatch):
+    dummy = DummyClient()
+    monkeypatch.setattr(_base, "client", dummy)
 
     assert fetch_current_aqhi().source == CURRENT_AQHI_URL
     assert fetch_aqhi_history().source == AQHI_24H_URL
@@ -46,4 +51,4 @@ def test_fetchers_use_expected_urls(monkeypatch):
     assert fetch_temperature().source == TEMPERATURE_URL
     assert fetch_humidity().source == HUMIDITY_URL
     assert fetch_wind().source == WIND_URL
-    assert len(called_urls) == 8
+    assert len(dummy.called_urls) == 8

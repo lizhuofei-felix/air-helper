@@ -1,10 +1,10 @@
 from __future__ import annotations
 
-from fastapi import APIRouter, HTTPException, Request
+from fastapi import APIRouter, Depends, HTTPException, Request
 from fastapi.responses import HTMLResponse, JSONResponse
 from fastapi.templating import Jinja2Templates
 
-from src.app.config import get_settings
+from src.app.dependencies import get_profile_loader, get_repository, get_templates
 from src.profiles.schema import (
     ProfileLoader,
     StructuredAgentInput,
@@ -19,18 +19,20 @@ from src.recommendation.agent_schemas import (
     AgentChatResponse,
 )
 from src.recommendation.model_status import get_model_health_status
-from src.storage.repository import build_default_repository
+from src.storage.repository import StationRepository
 
 
 router = APIRouter()
-templates = Jinja2Templates(directory=str(get_settings().templates_dir))
 
 
 @router.get("/agent", response_class=HTMLResponse)
-def agent_page(request: Request) -> HTMLResponse:
-    repository = build_default_repository()
+def agent_page(
+    request: Request,
+    repository: StationRepository = Depends(get_repository),
+    profile_loader: ProfileLoader = Depends(get_profile_loader),
+    templates: Jinja2Templates = Depends(get_templates),
+) -> HTMLResponse:
     snapshot = repository.get_snapshot()
-    profile_loader = ProfileLoader()
     model_status = get_model_health_status()
     return templates.TemplateResponse(
         request,
@@ -65,10 +67,12 @@ def agent_model_status() -> JSONResponse:
 
 
 @router.post("/api/agent/chat", response_class=JSONResponse)
-def agent_chat(payload: AgentChatRequest) -> JSONResponse:
-    repository = build_default_repository()
+def agent_chat(
+    payload: AgentChatRequest,
+    repository: StationRepository = Depends(get_repository),
+    profile_loader: ProfileLoader = Depends(get_profile_loader),
+) -> JSONResponse:
     snapshot = repository.get_snapshot()
-    profile_loader = ProfileLoader()
     context = next(
         (item for item in snapshot.contexts if item.station_name == payload.station),
         None,
