@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import json
 import logging
+import threading
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta, timezone
 from functools import lru_cache
@@ -39,6 +40,7 @@ class StationRepository:
         self.use_live_data = use_live_data
         self._cached_snapshot: RepositorySnapshot | None = None
         self._cached_at: datetime | None = None
+        self._refresh_lock = threading.Lock()
 
     def _load_fixture_contexts(self) -> list[StationContext]:
         payload = json.loads(self.fixture_path.read_text(encoding="utf-8"))
@@ -118,15 +120,29 @@ class StationRepository:
             return bundle, [], exc
 
     def get_snapshot(self) -> RepositorySnapshot:
-        if self._cached_snapshot is not None and self._cached_at is not None:
-            ttl = timedelta(seconds=get_settings().repository_cache_ttl_seconds)
-            if datetime.now(timezone.utc) - self._cached_at < ttl:
-                return self._cached_snapshot
+        cached = self._read_cached()
+        if cached is not None:
+            return cached
 
-        snapshot = self._build_snapshot()
-        self._cached_snapshot = snapshot
-        self._cached_at = datetime.now(timezone.utc)
-        return snapshot
+        # Single-flight refresh: serialize concurrent misses so we only run the
+        # 8-source refresh once per TTL, not once per waiting request.
+        with self._refresh_lock:
+            cached = self._read_cached()
+            if cached is not None:
+                return cached
+
+            snapshot = self._build_snapshot()
+            self._cached_snapshot = snapshot
+            self._cached_at = datetime.now(timezone.utc)
+            return snapshot
+
+    def _read_cached(self) -> RepositorySnapshot | None:
+        if self._cached_snapshot is None or self._cached_at is None:
+            return None
+        ttl = timedelta(seconds=get_settings().repository_cache_ttl_seconds)
+        if datetime.now(timezone.utc) - self._cached_at >= ttl:
+            return None
+        return self._cached_snapshot
 
     def list_station_contexts(self) -> list[StationContext]:
         return self.get_snapshot().contexts

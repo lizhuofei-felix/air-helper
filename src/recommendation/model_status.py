@@ -44,23 +44,37 @@ def get_model_health_status(force_refresh: bool = False) -> ModelHealthStatus:
             checked_at=None,
         )
 
-    with _status_lock:
-        global _cached_status, _cached_at_monotonic
-        now = datetime.now().astimezone()
-        now_monotonic = now.timestamp()
-        ttl_seconds = max(settings.openrouter_status_ttl_seconds, 5)
-        if (
-            not force_refresh
-            and _cached_status is not None
-            and _cached_at_monotonic is not None
-            and now_monotonic - _cached_at_monotonic < ttl_seconds
-            and _cached_status.model == settings.effective_openrouter_model
-            and _cached_status.base_url == settings.effective_openrouter_base_url
-        ):
-            return _cached_status
+    ttl_seconds = max(settings.openrouter_status_ttl_seconds, 5)
 
-        _cached_status = _probe_model_status()
+    if not force_refresh:
+        cached = _read_cached_status(settings, ttl_seconds)
+        if cached is not None:
+            return cached
+
+    # Probe outside the lock so slow OpenRouter round-trips don't serialize
+    # every concurrent /api/agent/model-status caller behind one another.
+    probed = _probe_model_status()
+    now_monotonic = datetime.now().astimezone().timestamp()
+
+    global _cached_status, _cached_at_monotonic
+    with _status_lock:
+        _cached_status = probed
         _cached_at_monotonic = now_monotonic
+    return probed
+
+
+def _read_cached_status(settings, ttl_seconds: float) -> ModelHealthStatus | None:
+    with _status_lock:
+        if _cached_status is None or _cached_at_monotonic is None:
+            return None
+        now_monotonic = datetime.now().astimezone().timestamp()
+        if now_monotonic - _cached_at_monotonic >= ttl_seconds:
+            return None
+        if (
+            _cached_status.model != settings.effective_openrouter_model
+            or _cached_status.base_url != settings.effective_openrouter_base_url
+        ):
+            return None
         return _cached_status
 
 
