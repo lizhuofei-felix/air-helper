@@ -41,6 +41,7 @@ def agent_page(request: Request) -> HTMLResponse:
             "profiles": list(PROFILE_PRESETS),
             "default_profile": profile_loader.load("elderly"),
             "load_status": snapshot.status,
+            "fallback_as_of": snapshot.status.source_timestamp,
             "openrouter_status": model_status,
         },
     )

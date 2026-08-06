@@ -1,74 +1,65 @@
-<!DOCTYPE html>
-<html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>{{ title }}</title>
-    <link rel="stylesheet" href="/static/css/main.css" />
-  </head>
-  <body>
-    <main class="page">
-      <header class="hero">
-        <p class="eyebrow">Personalized Recommendation</p>
-        <h1>{{ advisory.headline }}</h1>
-        <p class="lede">{{ advisory.summary }}</p>
-        <div class="hero-actions">
-          <a class="button" href="/agent">Open interactive agent</a>
-        </div>
-      </header>
+{% extends "base.html" %}
 
-      {% if load_status.source == "fixture" and load_status.failures %}
-      <section class="notice warning">
-        <h2>Live data fallback active</h2>
-        <p>{{ load_status.message }}</p>
-        <p><strong>Failed live content:</strong> {{ ", ".join(load_status.failures) }}</p>
-      </section>
-      {% endif %}
+{% block content %}
+<header class="hero">
+  <p class="eyebrow">Personalized Recommendation</p>
+  <h1>{{ advisory.headline }}</h1>
+  <p class="lede">{{ advisory.summary }}</p>
+  <div class="hero-actions">
+    <a class="button" href="/agent">Open interactive agent</a>
+  </div>
+</header>
 
-      <section class="detail-grid">
-        <article class="card">
-          <h2>Profile</h2>
-          <p><strong>Persona:</strong> {{ profile.name }}</p>
-          <p><strong>Station:</strong> {{ profile.station }}</p>
-          <p><strong>Activity level:</strong> {{ profile.activity_level }}</p>
-          <p><strong>Health conditions:</strong> {{ ", ".join(profile.health_conditions) }}</p>
-        </article>
+{% include "partials/_fallback_notice.html" %}
 
-        <article class="card">
-          <h2>Evidence</h2>
-          <ul>
-            {% for point in advisory.evidence_points %}
-            <li>{{ point }}</li>
-            {% endfor %}
-          </ul>
-        </article>
-      </section>
+<section class="detail-grid">
+  <article class="card">
+    <h2>Profile</h2>
+    <p><strong>Persona:</strong> {{ profile.name }}</p>
+    <p><strong>Station:</strong> {{ profile.station }}</p>
+    <p><strong>Activity level:</strong> {{ profile.activity_level }}</p>
+    <p><strong>Health conditions:</strong> {{ ", ".join(profile.health_conditions) }}</p>
+  </article>
 
-      <section class="detail-grid">
-        <article class="card">
-          <h2>Recommended Actions</h2>
-          <ul>
-            {% for item in advisory.recommended_actions %}
-            <li>{{ item }}</li>
-            {% endfor %}
-          </ul>
-        </article>
+  <article class="card">
+    <h2>Evidence</h2>
+    <ul>
+      {% for point in advisory.evidence_points %}
+      <li>{{ point }}</li>
+      {% else %}
+      <li class="empty-state">No supporting evidence available.</li>
+      {% endfor %}
+    </ul>
+  </article>
+</section>
 
-        <article class="card">
-          <h2>Avoidance Actions</h2>
-          <ul>
-            {% for item in advisory.avoidance_actions %}
-            <li>{{ item }}</li>
-            {% endfor %}
-          </ul>
-        </article>
-      </section>
+<section class="detail-grid">
+  <article class="card">
+    <h2>Recommended Actions</h2>
+    <ul>
+      {% for item in advisory.recommended_actions %}
+      <li>{{ item }}</li>
+      {% else %}
+      <li class="empty-state">No recommended actions right now.</li>
+      {% endfor %}
+    </ul>
+  </article>
 
-      <section class="card">
-        <h2>Rationale</h2>
-        <p>{{ advisory.rationale }}</p>
-        <a class="button" href="/dashboard">Back to dashboard</a>
-      </section>
-    </main>
-  </body>
-</html>
+  <article class="card">
+    <h2>Avoidance Actions</h2>
+    <ul>
+      {% for item in advisory.avoidance_actions %}
+      <li>{{ item }}</li>
+      {% else %}
+      <li class="empty-state">No specific avoidance suggested.</li>
+      {% endfor %}
+    </ul>
+  </article>
+</section>
+
+<section class="card">
+  <h2>Rationale</h2>
+  <p>{{ advisory.rationale }}</p>
+  <a class="button" href="/dashboard">Back to dashboard</a>
+</section>
+{% endblock %}

@@ -26,6 +26,7 @@ class RepositoryLoadStatus:
     source: str
     failures: list[str] = field(default_factory=list)
     message: str | None = None
+    source_timestamp: str | None = None
 
 
 @dataclass(frozen=True)
@@ -48,12 +49,14 @@ class StationRepository:
 
     def _build_snapshot(self) -> RepositorySnapshot:
         if not self.use_live_data:
+            fixture_contexts = self._load_fixture_contexts()
             return RepositorySnapshot(
-                contexts=self._load_fixture_contexts(),
+                contexts=fixture_contexts,
                 status=RepositoryLoadStatus(
                     source="fixture",
                     failures=[],
                     message="Fixture data mode is active.",
+                    source_timestamp=_first_timestamp(fixture_contexts),
                 ),
             )
 
@@ -102,12 +105,14 @@ class StationRepository:
             fallback_message = (
                 "Some live feeds failed to load. Fixture data is being shown for stability."
             )
+        fixture_contexts = self._load_fixture_contexts()
         return RepositorySnapshot(
-            contexts=self._load_fixture_contexts(),
+            contexts=fixture_contexts,
             status=RepositoryLoadStatus(
                 source="fixture",
                 failures=failure_labels,
                 message=fallback_message,
+                source_timestamp=_first_timestamp(fixture_contexts),
             ),
         )
 
@@ -159,3 +164,11 @@ def build_default_repository() -> StationRepository:
     settings = get_settings()
     fixture_path = settings.data_dir / "fixtures" / "station_contexts.json"
     return StationRepository(fixture_path=fixture_path, use_live_data=True)
+
+
+def _first_timestamp(contexts: list[StationContext]) -> str | None:
+    for context in contexts:
+        ts = context.air_quality.source_timestamp or context.weather.source_timestamp
+        if ts:
+            return ts
+    return None

@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{{ title }}</title>
+    <link rel="stylesheet" href="/static/css/main.css" />
+    {# Inline SVG favicon suppresses the /favicon.ico 404 without an extra asset. #}
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2032%2032%22%3E%3Ccircle%20cx%3D%2216%22%20cy%3D%2216%22%20r%3D%2214%22%20fill%3D%22%230e7490%22%2F%3E%3Ctext%20x%3D%2216%22%20y%3D%2221%22%20font-size%3D%2216%22%20text-anchor%3D%22middle%22%20fill%3D%22white%22%20font-family%3D%22sans-serif%22%3EA%3C%2Ftext%3E%3C%2Fsvg%3E"
+    />
+    {% block head_extra %}{% endblock %}
+  </head>
+  <body>
+    <main class="page{% block page_extra_class %}{% endblock %}">
+      {% block content %}{% endblock %}
+    </main>
+    {% block body_end %}{% endblock %}
+  </body>
+</html>

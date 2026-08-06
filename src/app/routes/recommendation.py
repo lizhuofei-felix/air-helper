@@ -63,6 +63,7 @@ def recommendation_page(
             "title": "Recommendation",
             "context": context,
             "load_status": snapshot.status,
+            "fallback_as_of": snapshot.status.source_timestamp,
             "profile": loaded_profile,
             "advisory": advisory,
         },

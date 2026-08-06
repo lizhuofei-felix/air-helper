@@ -23,6 +23,7 @@ def dashboard(request: Request) -> HTMLResponse:
         {
             "stations": snapshot.contexts,
             "load_status": snapshot.status,
+            "fallback_as_of": snapshot.status.source_timestamp,
             "title": "Dashboard",
         },
     )

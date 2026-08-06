@@ -1,0 +1,18 @@
+{% if load_status.source == "fixture" %}
+<section class="notice warning" role="status">
+  <h2>Live data fallback active</h2>
+  <p>{{ load_status.message }}</p>
+  {% if load_status.failures %}
+  <p><strong>Failed live content:</strong> {{ ", ".join(load_status.failures) }}</p>
+  {% endif %}
+  {% if fallback_as_of %}
+  <p><strong>Fixture snapshot as of:</strong> {{ fallback_as_of }}</p>
+  {% endif %}
+</section>
+{% elif load_status.source == "live" and load_status.failures %}
+<section class="notice warning" role="status">
+  <h2>Partial live coverage</h2>
+  <p>{{ load_status.message }}</p>
+  <p><strong>Failed live content:</strong> {{ ", ".join(load_status.failures) }}</p>
+</section>
+{% endif %}
