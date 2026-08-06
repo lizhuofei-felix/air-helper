@@ -70,25 +70,25 @@ def build_agent_reply(
     if not api_key:
         return _fallback_no_key_message(fetch_failures, status_message)
 
+    payload = {
+        "model": settings.effective_openrouter_model,
+        "messages": _build_messages(
+            user_message,
+            context,
+            profile,
+            structured_input,
+            history,
+            fetch_failures,
+            status_message,
+        ),
+    }
+    headers = {
+        "Authorization": f"Bearer {api_key}",
+        "Content-Type": "application/json",
+        "HTTP-Referer": settings.effective_openrouter_site_url,
+        "X-Title": settings.effective_openrouter_app_name,
+    }
     try:
-        payload = {
-            "model": settings.effective_openrouter_model,
-            "messages": _build_messages(
-                user_message,
-                context,
-                profile,
-                structured_input,
-                history,
-                fetch_failures,
-                status_message,
-            ),
-        }
-        headers = {
-            "Authorization": f"Bearer {api_key}",
-            "Content-Type": "application/json",
-            "HTTP-Referer": settings.effective_openrouter_site_url,
-            "X-Title": settings.effective_openrouter_app_name,
-        }
         response = httpx.post(
             f"{settings.effective_openrouter_base_url.rstrip('/')}/chat/completions",
             json=payload,
@@ -98,7 +98,7 @@ def build_agent_reply(
         response.raise_for_status()
         data = response.json()
         return data["choices"][0]["message"]["content"].strip()
-    except Exception as exc:
+    except (httpx.HTTPError, ValueError, KeyError, IndexError) as exc:
         logger.warning("OpenRouter chat request failed: %s", exc)
         return _fallback_runtime_message(fetch_failures, status_message)
 
