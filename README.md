@@ -40,7 +40,7 @@ The current pipeline integrates official Hong Kong public feeds:
 - regional humidity
 - regional wind
 
-See [project_apis_cleaned.txt](/Users/lizhuofei/Documents/Projects/CCAI9028-GP/project_apis_cleaned.txt) for the original API planning notes.
+See `docs/project_apis_cleaned.txt` (if present) for the original API planning notes.
 
 **⚠️ Note: Some APIs require Hong Kong network environment (VPN to HK may be necessary for access outside Hong Kong).**
 
@@ -64,7 +64,6 @@ See [project_apis_cleaned.txt](/Users/lizhuofei/Documents/Projects/CCAI9028-GP/p
 - `src/domain/`: shared domain models for air quality, weather, stations, and advisories
 - `data/fixtures/`: fallback station snapshot used when live feeds are unavailable
 - `tests/`: automated tests
-- `docs/`: architecture and prompt-design notes
 
 ## Quick Start
 
@@ -151,7 +150,7 @@ The recommendation and agent flows currently ship with three preset profiles:
 - `child`
 - `respiratory_patient`
 
-Profile definitions live in [src/profiles/defaults](/Users/lizhuofei/Documents/Projects/CCAI9028-GP/src/profiles/defaults).
+Profile definitions live in [src/profiles/defaults](src/profiles/defaults).
 
 ## Testing
 

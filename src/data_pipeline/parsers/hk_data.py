@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-import json
 import re
 import xml.etree.ElementTree as ET
 from dataclasses import dataclass
@@ -262,7 +261,6 @@ def _parse_current_aqhi_item(item: ET.Element) -> CurrentAQHIRow | None:
             timestamp=text_map.get("pubdate") or text_map.get("updatetime"),
         )
 
-    title = text_map.get("title")
     return None
 
 

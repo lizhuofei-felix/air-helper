@@ -15,7 +15,6 @@ class Settings(BaseSettings):
         default="Hong Kong Environmental Health Assistant",
         alias="APP_TITLE",
     )
-    openai_api_key: str = Field(default="", alias="OPENAI_API_KEY")
     openrouter_api_key: str = Field(default="", alias="OPENROUTER_API_KEY")
     openrouter_model: str = Field(
         default="openai/gpt-4.1-mini",
@@ -41,7 +40,6 @@ class Settings(BaseSettings):
         default=90,
         alias="OPENROUTER_STATUS_TTL_SECONDS",
     )
-    default_language: str = Field(default="en", alias="DEFAULT_LANGUAGE")
     data_root: str = Field(default="data", alias="DATA_ROOT")
 
     model_config = SettingsConfigDict(
