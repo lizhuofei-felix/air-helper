@@ -1,6 +1,7 @@
 (function () {
   const form = document.getElementById("agent-form");
   const input = document.getElementById("message-input");
+  const sendButton = document.getElementById("agent-send");
   const log = document.getElementById("chat-log");
   const stationSelect = document.getElementById("station-select");
   const profileSelect = document.getElementById("profile-select");
@@ -27,6 +28,10 @@
   const modelStatusAppName = document.getElementById("model-status-app-name");
   const modelStatusDetail = document.getElementById("model-status-detail");
   const history = [];
+  const HISTORY_LIMIT = 16; // mirror-limits with backend history[-8:] cap after each round-trip
+  const CHAT_TIMEOUT_MS = 45000;
+
+  let pendingController = null;
 
   if (!form || !input || !log || !stationSelect || !profileSelect || !packagePreview) {
     return;
@@ -63,6 +68,10 @@
 
   form.addEventListener("submit", async function (event) {
     event.preventDefault();
+    if (pendingController) {
+      // Prevent duplicate submissions; user must wait or cancel manually.
+      return;
+    }
     const message = input.value.trim();
     if (!message) {
       return;
@@ -70,9 +79,18 @@
 
     appendMessage("user", message);
     history.push({ role: "user", content: message });
+    trimHistory();
     input.value = "";
 
+    setSending(true);
     const thinking = appendMessage("assistant", "Thinking...");
+
+    pendingController = new AbortController();
+    const timeoutId = window.setTimeout(function () {
+      if (pendingController) {
+        pendingController.abort();
+      }
+    }, CHAT_TIMEOUT_MS);
 
     try {
       const response = await fetch("/api/agent/chat", {
@@ -80,15 +98,26 @@
         headers: {
           "Content-Type": "application/json"
         },
-        body: JSON.stringify(buildPayload(message))
+        body: JSON.stringify(buildPayload(message)),
+        signal: pendingController.signal
       });
 
-      const payload = await response.json();
       thinking.remove();
 
+      if (!response.ok) {
+        const errorText = await extractErrorText(response);
+        appendMessage(
+          "assistant",
+          "Chat request failed (HTTP " + response.status + "). " + errorText
+        );
+        return;
+      }
+
+      const payload = await response.json();
       const reply = payload.reply || "No reply was returned.";
       appendMessage("assistant", reply);
       history.push({ role: "assistant", content: reply });
+      trimHistory();
       if (payload.structured_input) {
         packagePreview.textContent = JSON.stringify(payload.structured_input, null, 2);
         if (packageDetails) {
@@ -104,12 +133,49 @@
       }
     } catch (error) {
       thinking.remove();
-      appendMessage(
-        "assistant",
-        "The chat request failed. Check whether the backend is running and whether OpenRouter is reachable."
-      );
+      if (error && error.name === "AbortError") {
+        appendMessage(
+          "assistant",
+          "The chat request timed out after " + Math.round(CHAT_TIMEOUT_MS / 1000) + "s. Please try again."
+        );
+      } else {
+        appendMessage(
+          "assistant",
+          "The chat request failed. Check whether the backend is running and whether OpenRouter is reachable."
+        );
+      }
+    } finally {
+      window.clearTimeout(timeoutId);
+      pendingController = null;
+      setSending(false);
     }
   });
+
+  function setSending(isSending) {
+    if (sendButton) {
+      sendButton.disabled = isSending;
+      sendButton.textContent = isSending ? "Sending..." : "Send";
+      sendButton.setAttribute("aria-busy", isSending ? "true" : "false");
+    }
+  }
+
+  function trimHistory() {
+    while (history.length > HISTORY_LIMIT) {
+      history.shift();
+    }
+  }
+
+  async function extractErrorText(response) {
+    try {
+      const data = await response.json();
+      if (data && data.detail) {
+        return typeof data.detail === "string" ? data.detail : JSON.stringify(data.detail);
+      }
+    } catch (_) {
+      // fall through
+    }
+    return "See browser console or backend logs for more details.";
+  }
 
   function buildPayload(message) {
     return {
@@ -129,7 +195,7 @@
       needs_mask_guidance: needsMaskGuidance.checked,
       needs_indoor_alternative: needsIndoorAlternative.checked,
       extra_notes: extraNotes.value.trim(),
-      history
+      history: history.slice(-HISTORY_LIMIT)
     };
   }
 
@@ -313,6 +379,8 @@
     return text
       .replace(/&/g, "&amp;")
       .replace(/</g, "&lt;")
-      .replace(/>/g, "&gt;");
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
   }
 })();
