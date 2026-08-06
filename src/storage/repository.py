@@ -96,11 +96,10 @@ class StationRepository:
         return self.get_snapshot().contexts
 
     def get_station_context(self, station_name: str) -> StationContext:
-        contexts = self.get_snapshot().contexts
-        for context in contexts:
+        for context in self.get_snapshot().contexts:
             if context.station_name == station_name:
                 return context
-        return contexts[0]
+        raise KeyError(f"Unknown station: {station_name}")
 
 
 @lru_cache(maxsize=1)

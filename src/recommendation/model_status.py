@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import logging
 from dataclasses import dataclass
 from datetime import datetime
 from threading import Lock
@@ -7,6 +8,9 @@ from threading import Lock
 import httpx
 
 from src.app.config import get_settings
+
+
+logger = logging.getLogger(__name__)
 
 
 @dataclass(frozen=True)
@@ -101,7 +105,8 @@ def _probe_model_status() -> ModelHealthStatus:
             detail="OpenRouter was reachable, but the configured model was not returned by /models.",
             checked_at=checked_at,
         )
-    except Exception as exc:
+    except httpx.HTTPStatusError as exc:
+        logger.warning("OpenRouter status probe returned HTTP error: %s", exc)
         return ModelHealthStatus(
             api_key_loaded=True,
             model=settings.effective_openrouter_model,
@@ -109,6 +114,21 @@ def _probe_model_status() -> ModelHealthStatus:
             app_name=settings.effective_openrouter_app_name,
             state="request_failed",
             summary="Check failed",
-            detail=str(exc),
+            detail=(
+                f"OpenRouter returned HTTP {exc.response.status_code}. "
+                "See backend logs for details."
+            ),
+            checked_at=checked_at,
+        )
+    except (httpx.HTTPError, ValueError) as exc:
+        logger.warning("OpenRouter status probe failed: %s", exc)
+        return ModelHealthStatus(
+            api_key_loaded=True,
+            model=settings.effective_openrouter_model,
+            base_url=settings.effective_openrouter_base_url,
+            app_name=settings.effective_openrouter_app_name,
+            state="request_failed",
+            summary="Check failed",
+            detail="OpenRouter probe could not complete. See backend logs for details.",
             checked_at=checked_at,
         )

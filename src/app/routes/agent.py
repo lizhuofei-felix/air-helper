@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from fastapi import APIRouter, Request
+from fastapi import APIRouter, HTTPException, Request
 from fastapi.responses import HTMLResponse, JSONResponse
 from fastapi.templating import Jinja2Templates
 
@@ -13,7 +13,11 @@ from src.profiles.schema import (
     build_initialization_package,
 )
 from src.recommendation.agent_client import build_agent_reply
-from src.recommendation.agent_schemas import AgentChatRequest, AgentChatResponse
+from src.recommendation.agent_schemas import (
+    PROFILE_PRESETS,
+    AgentChatRequest,
+    AgentChatResponse,
+)
 from src.recommendation.model_status import get_model_health_status
 from src.storage.repository import build_default_repository
 
@@ -27,7 +31,6 @@ def agent_page(request: Request) -> HTMLResponse:
     repository = build_default_repository()
     snapshot = repository.get_snapshot()
     profile_loader = ProfileLoader()
-    profiles = ["elderly", "child", "respiratory_patient"]
     model_status = get_model_health_status()
     return templates.TemplateResponse(
         request,
@@ -35,7 +38,7 @@ def agent_page(request: Request) -> HTMLResponse:
         {
             "title": "Agent",
             "stations": snapshot.contexts,
-            "profiles": profiles,
+            "profiles": list(PROFILE_PRESETS),
             "default_profile": profile_loader.load("elderly"),
             "load_status": snapshot.status,
             "openrouter_status": model_status,
@@ -45,7 +48,7 @@ def agent_page(request: Request) -> HTMLResponse:
 
 @router.get("/api/agent/model-status", response_class=JSONResponse)
 def agent_model_status() -> JSONResponse:
-    status = get_model_health_status(force_refresh=True)
+    status = get_model_health_status()
     return JSONResponse(
         content={
             "api_key_loaded": status.api_key_loaded,
@@ -67,8 +70,10 @@ def agent_chat(payload: AgentChatRequest) -> JSONResponse:
     profile_loader = ProfileLoader()
     context = next(
         (item for item in snapshot.contexts if item.station_name == payload.station),
-        snapshot.contexts[0],
+        None,
     )
+    if context is None:
+        raise HTTPException(status_code=404, detail=f"Unknown station: {payload.station}")
     profile = _build_user_profile(payload, profile_loader)
     structured_input = StructuredAgentInput(
         initialization_package=build_initialization_package(
