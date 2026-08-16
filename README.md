@@ -1,4 +1,4 @@
-# CCAI9028-GP-Group9
+# AirHelper (Based on CCAI9028-GP-Group9)
 
 ## Team Members: Li Zhuofei (3036481468), Lu Zengyue (3036480749), Sun Yutong (3036482216)
 
