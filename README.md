@@ -67,6 +67,8 @@ See `docs/project_apis_cleaned.txt` (if present) for the original API planning n
 
 ## Quick Start
 
+On a fresh checkout, complete [Manual Setup](#manual-setup) through dependency installation first, then use the launchers below.
+
 ### 1. Start the backend
 
 ```bash
@@ -107,11 +109,33 @@ make test
 
 ## Manual Setup
 
-```bash
-python3 -m venv .venv
-.venv/bin/pip install -r requirements.txt
-.venv/bin/uvicorn src.app.main:app --host 127.0.0.1 --port 8000 --reload
+Install [uv](https://docs.astral.sh/uv/getting-started/installation/) first. Run setup from this project root. This project uses an independent `.venv` and keeps `requirements.txt` as its dependency source; it does not use `uv sync` or a second dependency manifest.
+
+For a fresh checkout only, create the environment (`.python-version` selects Python 3.13):
+
+```sh
+uv venv --python 3.13 .venv
 ```
+
+Install dependencies, or update an existing environment after editing `requirements.txt`:
+
+```sh
+uv pip install --python .venv/bin/python -r requirements.txt
+uv pip check --python .venv/bin/python
+.venv/bin/python --version
+```
+
+Skip environment creation when `.venv` already exists. uv can download Python 3.13 if it is unavailable locally. `uv pip` does not require pip to be installed inside `.venv`.
+
+Select `.venv/bin/python` in the IDE and use it to run Python scripts. Optional shell activation is `source .venv/bin/activate`; exit with `deactivate`. Keep `.venv/`, `.venv.before-uv-*/`, and credentials out of Git. This requirements-based workflow does not provide a complete transitive lockfile.
+
+Start the backend using the installed environment:
+
+```sh
+.venv/bin/python -m uvicorn src.app.main:app --host 127.0.0.1 --port 8000 --reload
+```
+
+After this setup, the existing `start_backend.sh` reuses `.venv/bin/uvicorn`. Its fallback installer still uses built-in venv and pip, so complete this uv setup before using the launcher on a fresh checkout.
 
 ## Local URLs
 

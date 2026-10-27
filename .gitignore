@@ -12,3 +12,6 @@ visualization/
 *.docx
 *.pptx
 *.pdf
+
+# Local Python environments
+.venv.before-uv-*/
