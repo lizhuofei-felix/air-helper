@@ -1,11 +1,18 @@
 .DS_Store
 .env
+.env.*
+!.env.example
 openrouter.env
 openrouter.txt
 .venv/
 .pytest_cache/
+.mypy_cache/
+.ruff_cache/
 __pycache__/
-*.pyc
+*.py[cod]
+.coverage
+htmlcov/
+.backend.pid
 logs/
 output/
 visualization/
@@ -13,5 +20,9 @@ visualization/
 *.pptx
 *.pdf
 
-# Local Python environments
+# Local data and backup environments
+/data/raw/*
+!/data/raw/.gitkeep
+/data/processed/*
+!/data/processed/.gitkeep
 .venv.before-uv-*/
